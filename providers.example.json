@@ -1,0 +1,245 @@
+{
+  "_comment": "Copy to providers.json. API keys are read from environment variables only; never put keys in this file.",
+  "providers": {
+    "cloudflare": {
+      "account_id": "",
+      "api_host": "api.cloudflare.com",
+      "auth": {
+        "header": "Authorization",
+        "placement": "header",
+        "prefix": "Bearer ",
+        "scheme": "api_key"
+      },
+      "base_url": "https://api.cloudflare.com/client/v4/accounts/{account_id}/ai/v1",
+      "daily_limit": {
+        "source": "官方 pricing 页，2026-12-23 核实，00:00 UTC 重置",
+        "unit": "neurons/day",
+        "value": 10000
+      },
+      "display_name": "Cloudflare Workers AI",
+      "model": "@cf/meta/llama-3.1-8b-instruct-fp8-fast",
+      "api_key_env": "CLOUDFLARE_API_TOKEN"
+    },
+    "gemini": {
+      "_auth_note": "Set the API key via the api_key_env environment variable.",
+      "_daily_limit_note": "Set the API key via the api_key_env environment variable.",
+      "_model_note": "模型名以接通时 AI Studio 免费层实际可用为准，第一次真实调用验证后回填。",
+      "api_host": "generativelanguage.googleapis.com",
+      "auth": {
+        "header": "Authorization",
+        "placement": "header",
+        "prefix": "Bearer ",
+        "scheme": "api_key"
+      },
+      "base_url": "https://generativelanguage.googleapis.com/v1beta/openai",
+      "daily_limit": null,
+      "display_name": "Google Gemini (AI Studio 免费层)",
+      "model": "gemini-3.8-flash",
+      "api_key_env": "GEMINI_API_KEY"
+    },
+    "groq": {
+      "api_host": "api.groq.com",
+      "auth": {
+        "header": "Authorization",
+        "placement": "header",
+        "prefix": "Bearer ",
+        "scheme": "api_key"
+      },
+      "base_url": "https://api.groq.com/openai/v1",
+      "daily_limit": {
+        "source": "Groq rate-limits 页 Free plan，2026-12-15/20/22 口径：10 RPM、100 RPD、8K TPM、200K TPD，按 organization 计",
+        "unit": "requests/day/model",
+        "value": 100
+      },
+      "display_name": "Groq (Free plan)",
+      "model": "openai/gpt-oss-20b",
+      "extra_payload": {
+        "reasoning_effort": "low"
+      },
+      "api_key_env": "GROQ_API_KEY"
+    },
+    "openrouter": {
+      "_model_note": "只用 :free 模型或 openrouter/free 路由；不买 credits，额度按 50/天。",
+      "api_host": "openrouter.ai",
+      "auth": {
+        "header": "Authorization",
+        "placement": "header",
+        "prefix": "Bearer ",
+        "scheme": "api_key"
+      },
+      "base_url": "https://openrouter.ai/api/v1",
+      "daily_limit": {
+        "source": "OpenRouter limits 文档，2026-12-21/22 核实：20 RPM、50 RPD，UTC 日重置，失败也计数",
+        "unit": "requests/day",
+        "value": 50
+      },
+      "display_name": "OpenRouter (:free 模型)",
+      "model": "openrouter/free",
+      "extra_payload": {
+        "reasoning": {
+          "exclude": true
+        }
+      },
+      "api_key_env": "OPENROUTER_API_KEY"
+    },
+    "deepseek": {
+      "display_name": "DeepSeek (付费 API，无免费层，中文终稿把关)",
+      "enabled": false,
+      "paid_no_free_tier": true,
+      "api_host": "api.deepseek.com",
+      "base_url": "https://api.deepseek.com",
+      "auth": {
+        "scheme": "api_key",
+        "placement": "header",
+        "header": "Authorization",
+        "prefix": "Bearer "
+      },
+      "model": "deepseek-flash",
+      "daily_limit": null,
+      "_daily_limit_note": "官方 API 无免费层、充值/赠送余额按 token 扣费，无免费日额度，看板显示暂无；用量以 usage.jsonl 的 token 记录为准。",
+      "_pricing_note": "2026-12 核实口径：deepseek-flash 非高峰输入（cache miss）$0.15/百万 token、输出 $0.60/百万 token；高峰为双倍（输入 $0.30、输出 $1.20）。启用前以官方 Models & Pricing 页现价为准。",
+      "_enable_note": "Set the API key via the api_key_env environment variable.",
+      "suggested_roles": [
+        "chinese_final"
+      ],
+      "_suggested_roles_note": "只做中文终稿润色/复杂审稿：免费引擎先产出和初审，DeepSeek最后把关且输出限长；不进初稿/普通兜底。",
+      "extra_payload": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "api_key_env": "DEEPSEEK_API_KEY"
+    },
+    "glm": {
+      "display_name": "GLM (智谱 Z.ai 免费档)",
+      "host": "api.z.ai",
+      "base_url": "https://api.z.ai/api/paas/v4",
+      "model": "glm-4.7-flash",
+      "enabled": true,
+      "daily_limit": {
+        "value": 1000,
+        "unit": "requests/day",
+        "source": "Z.ai免费档口径2026-12核实：GLM-4.7-Flash免费，约1000次/天、1并发"
+      },
+      "note": "GLM-4.7-Flash永久免费档，约1000次/天、1并发；只用免费模型，不买Coding Plan/付费模型",
+      "api_host": "api.z.ai",
+      "extra_payload": {
+        "thinking": {
+          "type": "disabled"
+        }
+      },
+      "api_key_env": "GLM_API_KEY"
+    }
+  },
+  "role_models": {
+    "review": {
+      "groq": "openai/gpt-oss-120b"
+    },
+    "hotspot": {
+      "groq": "openai/gpt-oss-20b"
+    }
+  },
+  "roles": {
+    "hotspot": {
+      "label": "热点/快讯扫描",
+      "engines": [
+        "groq",
+        "openrouter",
+        "cloudflare"
+      ],
+      "why": "Groq推理速度快、免费100次/天，适合短输入批量扫描和快速归类；OpenRouter免费模型作第二来源，Cloudflare兜底。分工假设，跑一周以耗时/成功率修正。"
+    },
+    "copywriting": {
+      "label": "文案初稿",
+      "engines": [
+        "gemini",
+        "glm",
+        "openrouter",
+        "groq",
+        "cloudflare"
+      ],
+      "why": "Gemini免费层适合长文初稿和多语言语境；OpenRouter免费模型多样可换风格，Groq快改，Cloudflare兜底。DeepSeek不在初稿环节花钱，只做中文终稿把关。"
+    },
+    "translation": {
+      "label": "翻译（中/英/法/印地语）",
+      "engines": [
+        "gemini",
+        "cloudflare",
+        "openrouter",
+        "groq"
+      ],
+      "why": "Gemini多语言覆盖作主译，尤其法语/印地语；Cloudflare小模型做批量短句兜底，OpenRouter/Groq交叉核对。译文须人工终审，不直接发布。"
+    },
+    "review": {
+      "label": "初审/挑错",
+      "engines": [
+        "groq",
+        "glm",
+        "openrouter",
+        "gemini",
+        "cloudflare"
+      ],
+      "why": "Groq的gpt-oss-120b速度快且与Gemini不同家，适合第一轮挑错/查遗漏；OpenRouter提供第二意见。DeepSeek留给复杂中文终审，避免每轮付费。"
+    },
+    "code": {
+      "label": "代码/脚本",
+      "engines": [
+        "openrouter",
+        "glm",
+        "groq",
+        "gemini",
+        "cloudflare"
+      ],
+      "why": "OpenRouter免费模型池多样，适合代码草稿和第二意见；Groq快速修小错，Gemini处理长上下文说明，Cloudflare只做简单脚本兜底。代码必须本地测试后才算完成。；简单代码免费优先，复杂代码走complex_code交DeepSeek"
+    },
+    "second_opinion": {
+      "label": "第二意见/反方审视",
+      "engines": [
+        "openrouter",
+        "groq",
+        "gemini",
+        "cloudflare"
+      ],
+      "why": "OpenRouter免费路由模型不固定，天然适合换一个视角挑毛病；结论只作参考，不替代Claude判断。"
+    },
+    "batch": {
+      "label": "分类/摘要/批量小任务",
+      "engines": [
+        "cloudflare",
+        "groq",
+        "openrouter",
+        "gemini"
+      ],
+      "why": "Cloudflare每天10,000 Neurons免费额度适合分类、摘要、打标签等批量小活；Groq在需要速度时接手。"
+    },
+    "chinese_final": {
+      "label": "中文终稿润色/复杂审稿（付费把关）",
+      "engines": [
+        "deepseek"
+      ],
+      "why": "DeepSeek中文表达与推理作终稿把关假设最强，但按token扣费：只在免费引擎产出并初审后调用，输入只给初稿+挑错意见，输出限长。失败则回退初稿，不中断。"
+    },
+    "fallback": {
+      "label": "兜底/杂活",
+      "engines": [
+        "cloudflare",
+        "groq",
+        "openrouter",
+        "gemini"
+      ],
+      "why": "先用免费额度：Cloudflare额度大、Groq快、OpenRouter模型多样、Gemini长文。DeepSeek不进普通兜底，防止杂活产生费用。"
+    },
+    "complex_code": {
+      "why": "复杂代码和复杂任务交DeepSeek，他比较擅长；免费引擎作备选",
+      "engines": [
+        "glm"
+      ]
+    },
+    "complex_task": {
+      "why": "复杂推理/多步骤任务DeepSeek优先，限长控费",
+      "engines": [
+        "glm"
+      ]
+    }
+  }
+}

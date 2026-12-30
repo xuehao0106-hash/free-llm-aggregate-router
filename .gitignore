@@ -1,0 +1,6 @@
+providers.json
+usage.jsonl
+dashboard-status.json
+__pycache__/
+*.pyc
+.env
